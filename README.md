@@ -1,98 +1,47 @@
 
+# 2084 — Computer Lab Management
 
-# Hackathon 2025
+2084 is a computer lab monitoring and management dashboard for tracking activity across a lab. It combines badge entry records, network traffic observations, live cameras, login events, and configurable alerts in one web interface.
 
-## 2084
+## Features
 
-Its like 1984 but you're big brother.
+- **Badge tracking:** Record student name and badge ID when a badge is swiped.
+- **Network activity:** View captured visits, source IPs, hostnames, and timestamps.
+- **Live cameras:** Stream camera feeds from lab systems to the dashboard with automated person counting and identification via swipe correlation.
+- **Login monitoring:** Detect and report lab system login and logout events.
+- **Keyword alerts:** Flag badge or network activity that matches configured keywords.
+- **Filtering:** Search activity by name, badge ID, or website.
 
-## Overview
+## How It Works
 
-This repository contains a lightweight demo/hackathon project that demonstrates an admin panel which collects badge swipe events and simple network sniff (HTTP host/SNI) events, stores them in a local MongoDB instance, and provides a small Flask-based admin UI to view and filter the events.
+1. Lab-side scripts collect badge swipes, network events, login sessions, and camera frames.
+2. The Flask API receives these events and stores swipe and network records in MongoDB.
+3. The administrative client retrieves the data and combines it into recent-activity views.
+4. Administrators use the dashboard to inspect events, view camera feeds, and configure alerts.
 
-The project is structured into three main areas:
+## Uses
 
-- admin/server: Backend Flask server that receives and stores events into MongoDB and exposes REST endpoints.
-- admin/client: Flask web UI that queries the backend and renders pages for swipes and network sniff events.
-- packetSniffer / camera / swipe / logger: Helper scripts and probes used to capture or generate events (sniffers, camera utilities, keylogger script for demo).
+- Monitor lab occupancy and entry activity.
+- Review internet use and connected systems.
+- Identify unusual or prohibited activity with configurable alerts.
+- View live security camera feeds and recent login activity.
 
-This README documents how to run the components locally and what each part does.
+## Quick Start
 
-## Requirements
+Requires Python, MongoDB, and access to the lab's badge reader, cameras, or network sensors.
 
-- Python 3.11+ (project was developed with modern typing features)
-- MongoDB connection and service URLs are configurable via a `.env` file or environment variables. The following keys are supported with defaults shown:
+```bash
+pip install -r requirements.txt
 
-- `SERVER` (default: `http://localhost:6000`) - backend admin server URL
-- `CLIENT` (default: `http://localhost:3000`) - client origin allowed by CORS
-- `MONGO_URI` (default: `mongodb://localhost:27017/`) - MongoDB connection string
-- `DB` (default: `hackathon`) - MongoDB database name used by the app
-- Install Python deps: `pip install -r requirements.txt`
+# Start MongoDB, then start the API
+python admin/server/server.py
 
-## Quick start
+# In another terminal, start the dashboard
+python admin/client/client.py
+```
 
-1. Start MongoDB on your machine (default port 27017).
-2. Run the backend server from `admin/server`:
+Open `http://127.0.0.1:5000`. The API uses port `6000` by default; configure `SERVER`, `SERVER_PORT`, `MONGO_URI`, and `DB` through environment variables or `.env`.
 
-	python admin/server/server.py
+## Legal Disclosure
 
-	This starts the backend on port 6000 and exposes the endpoints:
-	- POST /api/trackSwipe/  (record a swipe)
-	- GET  /api/getSwipes     (retrieve swipes)
-	- POST /api/packetSniff/postSniffs  (record sniff)
-	- GET  /api/packetSniff/getSniffs   (retrieve sniffs)
-
-3. Run the admin client UI from `admin/client`:
-
-	python admin/client/client.py
-
-	The client runs on port 5000 and provides:
-	- / (combined dashboard)
-	- /swipes (swipes page)
-	- /internet (network sniff page)
-
-## Design notes
-
-- The admin client fetches data from the backend and provides query-parameter based filtering. Imports are written to work when run as a script or package.
-- Timestamps are stored as Python `datetime` objects in MongoDB; the client utilities provide tolerant parsing for ISO datetimes, epoch seconds, and strings ending with Z (UTC).
-
-## Files of interest
-
-- `admin/server/routes/*.py` — REST endpoints and MongoDB persistence.
-- `admin/client/routes/*.py` — Blueprints used by the client UI.
-- `admin/client/utils.py` — Filtering and datetime parsing helpers (well-documented functions).
-- `packetSniffer/gemSnifferV3.py` — network sniffing and SNI/host extraction (use carefully; requires appropriate permissions).
-
-## Security and ethics
-
-This project contains tools that can capture network metadata (SNI/HTTP host) and keystrokes. Only run these tools in controlled, consenting environments. Do not deploy or use them to capture data you are not authorized to collect.
-
-## Contributing
-
-If you'd like additional docs (API doc, OpenAPI spec, or developer setup scripts), open an issue or submit a PR.
-
-
-3. Run the admin client UI from `admin/client`:
-
-	python admin/client/client.py
-
-	The client runs on port 5000 and provides:
-	- / (combined dashboard)
-	- /swipes (swipes page)
-	- /internet (network sniff page)
-
-## Design notes
-
-- The admin client fetches data from the backend and provides query-parameter based filtering. Imports are written to work when run as a script or package.
-- Timestamps are stored as Python `datetime` objects in MongoDB; the client utilities provide tolerant parsing for ISO datetimes, epoch seconds, and strings ending with Z (UTC).
-
-## Files of interest
-
-- `admin/server/routes/*.py` — REST endpoints and MongoDB persistence.
-- `admin/client/routes/*.py` — Blueprints used by the client UI.
-- `admin/client/utils.py` — Filtering and datetime parsing helpers (well-documented functions).
-- `packetSniffer/gemSnifferV3.py` — network sniffing and SNI/host extraction (use carefully; requires appropriate permissions).
-
-## Security and ethics
-
-This project contains tools that can capture network metadata (SNI/HTTP host) and keystrokes. Only run these tools in controlled, consenting environments. Do not deploy or use them to capture data you are not authorized to collect.
+2084 processes identity, network, login, and camera data. Use it only in authorized labs and environments, with appropriate consent and notice. Operators are responsible for complying with applicable privacy, retention, workplace, and monitoring laws.
